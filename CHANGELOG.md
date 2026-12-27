@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Corrigido: a lista de grupos alargava a página no celular.
+
 ## 1.1.1
 
 - A tela do admin só aparece quando a página chega inteira, sem piscar ao recarregar.
