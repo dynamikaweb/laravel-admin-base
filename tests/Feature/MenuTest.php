@@ -142,6 +142,15 @@ class MenuTest extends AdminTestCase
         $this->assertStringContainsString('>A</span>', $tela);
     }
 
+    public function test_tela_so_aparece_quando_a_pagina_chega_inteira(): void
+    {
+        $this->administrador();
+        $tela = $this->tela();
+
+        $this->assertStringContainsString('<link rel="expect" href="#fim-da-pagina" blocking="render">', $tela);
+        $this->assertGreaterThan(strpos($tela, '</main>'), strpos($tela, 'id="fim-da-pagina"'));
+    }
+
     public function test_faixa_do_sistema_aparece_acima_do_conteudo(): void
     {
         $this->administrador();

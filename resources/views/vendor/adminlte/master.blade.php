@@ -17,6 +17,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <link rel="expect" href="#fim-da-pagina" blocking="render">
+
     <title>@hasSection('title')@yield('title')@else{{ config('adminlte.title') }}@endif</title>
     <link rel="shortcut icon" href="{{ asset(config('site.theme.favicon', 'favicon.ico')) }}">
 
@@ -73,6 +75,8 @@
 
         @include('adminlte::partials.footer')
     </div>
+
+    <div id="fim-da-pagina" hidden></div>
 
     @stack('js')
     @yield('js')
