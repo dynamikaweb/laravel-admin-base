@@ -1,6 +1,6 @@
 {
     "name": "dynamikasolucoesweb/laravel-admin-base",
-    "description": "Base do painel administrativo em AdminLTE para sistemas Laravel: listagens, lixeira, CRUD, campos de formulário e envio de arquivos.",
+    "description": "Base do painel administrativo em AdminLTE para sistemas Laravel: listagens, lixeira, CRUD, campos de formulário, envio de arquivos, permissões e menu.",
     "keywords": ["laravel", "admin", "adminlte", "crud", "livewire", "dynamika"],
     "license": "MIT",
     "type": "library",
@@ -11,11 +11,13 @@
     ],
     "require": {
         "php": "^8.3",
+        "colorlibhq/adminlte-laravel": "^1.7",
         "dynamikasolucoesweb/laravel-uploads": "^1.1",
         "laravel/framework": "^12.0|^13.0",
         "rappasoft/laravel-livewire-tables": "^3.7",
         "spatie/laravel-activitylog": "^4.10",
-        "spatie/laravel-medialibrary": "^11.17"
+        "spatie/laravel-medialibrary": "^11.17",
+        "spatie/laravel-permission": "^6.25"
     },
     "require-dev": {
         "orchestra/testbench": "^10.0|^11.0",
@@ -28,6 +30,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "App\\Http\\Controllers\\Admin\\": "tests/Fixtures/Http/Controllers/Admin/",
             "App\\Models\\": "tests/Fixtures/Models/",
             "DynamikaSolucoesWeb\\AdminBase\\Tests\\": "tests/"
         }

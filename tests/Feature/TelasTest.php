@@ -8,6 +8,7 @@ use DynamikaSolucoesWeb\AdminBase\Tests\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 
@@ -136,5 +137,13 @@ class TelasTest extends TestCase
     {
         $this->assertSame(['dateFormat' => 'd/m/Y', 'time_24hr' => true], array_intersect_key(Campo::formatoFlatpickr('DD/MM/YYYY'), ['dateFormat' => 1, 'time_24hr' => 1]));
         $this->assertTrue(Campo::formatoFlatpickr('HH:mm')['noCalendar']);
+    }
+
+    public function test_sistema_que_troca_as_pastas_de_telas_continua_achando_as_do_pacote(): void
+    {
+        View::getFinder()->setPaths(config('view.paths'));
+        View::getFinder()->flush();
+
+        $this->assertTrue(View::exists('admin.commons._grid-arquivos'));
     }
 }

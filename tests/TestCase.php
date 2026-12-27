@@ -29,8 +29,13 @@ abstract class TestCase extends Testbench
     {
         parent::setUp();
         Storage::fake('public');
-        Gate::before(fn (Pessoa $pessoa, string $habilidade) => $pessoa->is_admin || in_array($habilidade, $pessoa->permissoes ?? [], true));
+        $this->definirPermissoes();
         $this->criarTabelas();
+    }
+
+    protected function definirPermissoes(): void
+    {
+        Gate::before(fn (Pessoa $pessoa, string $habilidade) => $pessoa->is_admin || in_array($habilidade, $pessoa->permissoes ?? [], true));
     }
 
     protected function getPackageProviders($app): array
@@ -56,8 +61,9 @@ abstract class TestCase extends Testbench
             'cache.default' => 'array',
             'session.driver' => 'array',
             'livewire-tables.theme' => 'bootstrap-5',
+            'activitylog.table_name' => 'logs',
             'media-library.image_driver' => 'gd',
-            'view.paths' => [__DIR__ . '/Fixtures/views'],
+            'view.paths' => [__DIR__ . '/Fixtures/views', ...$app['config']['view.paths']],
         ]);
         $app->bind(AutorizaArquivos::class, PermissaoDeArquivos::class);
     }
@@ -100,7 +106,7 @@ abstract class TestCase extends Testbench
     private function criarTabelas(): void
     {
         (include dirname((new \ReflectionClass(MediaLibraryServiceProvider::class))->getFileName(), 2) . '/database/migrations/create_media_table.php.stub')->up();
-        Schema::create('activity_log', function (Blueprint $tabela) {
+        Schema::create('logs', function (Blueprint $tabela) {
             $tabela->id();
             $tabela->string('log_name')->nullable();
             $tabela->text('description');
