@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- A tela do admin só aparece quando a página chega inteira, sem piscar ao recarregar.
+- Corrigido: `permissoes:sincronizar` falhava num banco restaurado com o cache de permissões antigo.
+
 ## 1.1.0
 
 - Permissões geradas das rotas, com o comando `permissoes:sincronizar`, os middlewares e as telas de grupos de acesso.
