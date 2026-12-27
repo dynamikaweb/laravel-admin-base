@@ -22,6 +22,14 @@ class GruposTest extends AdminTestCase
             ->assertSeeInOrder(['value="noticia.ver"', 'checked', 'value="noticia.criar"'], false);
     }
 
+    public function test_acoes_da_lista_tem_nome_sem_texto_que_alargue_a_pagina(): void
+    {
+        $this->administrador();
+        $this->grupo('Redação', 'noticia.ver');
+
+        Livewire::test(GrupoTable::class)->assertSee(['title="Editar"', 'title="Excluir"'], false)->assertDontSee('visually-hidden">Editar', false);
+    }
+
     public function test_grava_e_altera_o_grupo(): void
     {
         $this->administrador();

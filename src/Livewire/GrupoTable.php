@@ -52,12 +52,12 @@ class GrupoTable extends TabelaBase
                 ->attributes(fn () => ['class' => 'space-x-2'])
                 ->buttons([
                     LinkColumn::make('Edit')
-                        ->title(fn () => '<i class="bi bi-pencil action-icons"></i><span class="visually-hidden">Editar</span>')
+                        ->title(fn () => '<i class="bi bi-pencil action-icons"></i>')
                         ->location(fn ($row) => route('admin.grupos.edit', $row))
                         ->attributes(fn () => ['title' => 'Editar'])
                         ->html(),
                     LinkColumn::make('Delete')
-                        ->title(fn () => '<i class="bi bi-trash3 action-icons"></i><span class="visually-hidden">Excluir</span>')
+                        ->title(fn () => '<i class="bi bi-trash3 action-icons"></i>')
                         ->location(fn () => 'javascript:void(0)')
                         ->attributes(fn ($row) => [
                             'onclick' => "confirmDelete({$row->id})",
