@@ -313,6 +313,8 @@ class CatalogoPermissoes
      */
     private function gravarPermissoes(array $criadas, array $removidas, callable $log): void
     {
+        $this->esquecerPermissoesEmCache();
+
         foreach ($criadas as $nome) {
             Permission::create(['name' => $nome, 'guard_name' => self::GUARD]);
             $log("Nova permissão: {$this->rotuloPermissao($nome)} ({$nome})");

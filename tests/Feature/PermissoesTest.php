@@ -9,10 +9,12 @@ use DynamikaSolucoesWeb\AdminBase\Http\Middleware\ExigePermissao;
 use DynamikaSolucoesWeb\AdminBase\Support\Permissoes\CatalogoPermissoes;
 use DynamikaSolucoesWeb\AdminBase\Tests\AdminTestCase;
 use Illuminate\Foundation\Auth\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class PermissoesTest extends AdminTestCase
 {
@@ -53,6 +55,15 @@ class PermissoesTest extends AdminTestCase
         $this->assertCount(10, $primeira['criadas']);
         $this->assertSame(['antigo.ver'], $primeira['removidas']);
         $this->assertSame(['criadas' => [], 'removidas' => [], 'total' => 10], $segunda);
+    }
+
+    public function test_sincronizar_recria_as_permissoes_de_um_banco_restaurado_com_cache_antigo(): void
+    {
+        $this->catalogo->sincronizar();
+        app(PermissionRegistrar::class)->getPermissions();
+        DB::table('permissions')->delete();
+
+        $this->assertCount(10, $this->catalogo->sincronizar()['criadas']);
     }
 
     public function test_permissao_nova_entra_no_grupo_do_setor_sem_mexer_nos_ajustes(): void
