@@ -1,7 +1,7 @@
 dynamikasolucoesweb/laravel-admin-base
 ======================================
 
-Base do painel administrativo em AdminLTE para sistemas Laravel: listagens, lixeira, CRUD, campos de formulário e envio de arquivos.
+Base do painel administrativo em AdminLTE para sistemas Laravel: listagens, lixeira, CRUD, campos de formulário, envio de arquivos, permissões e menu.
 
 Requer PHP 8.3+, Laravel 12 ou 13, AdminLTE 4 e Vite. Não cria tabela.
 
@@ -15,17 +15,20 @@ As pastas seguem as mesmas camadas dos sistemas:
 
 ```
 src/
+├── Console/Commands/   sincronização das permissões
 ├── Contracts/          o que o sistema implementa ou troca
+├── Database/Seeders/   permissões e grupos padrão
 ├── Enums/              coleções de arquivos
 ├── Http/
-│   ├── Controllers/    CRUD e arquivos
-│   └── Requests/       validação do envio e da alteração de arquivos
-├── Livewire/           tabela base e lixeira
+│   ├── Controllers/    CRUD, arquivos e grupos de acesso
+│   ├── Middleware/     permissão da rota e conta ativa
+│   └── Requests/       validação dos arquivos e dos grupos
+├── Livewire/           tabela base, lixeira e grupos
 │   └── Concerns/       exclusão, exportação e avisos
 ├── Models/Concerns/    nomes das coleções
-├── Services/           CRUD e arquivos
+├── Services/           CRUD, arquivos e grupos
 │   └── Concerns/       gravação de um arquivo de formulário
-└── Support/            utilitários de arquivo, formulário e lixeira
+└── Support/            utilitários de arquivo, formulário, lixeira, menu e permissões
 ```
 
 | Classe | Função |
@@ -42,6 +45,13 @@ src/
 | `Models\Concerns\ColecoesDeMidia` | Trait: nomes das coleções do model |
 | `Enums\Colecao` | Coleções e as extensões que cada uma aceita |
 | `Support\Lixeira` | Prazo da lixeira e a data em que cada registro sai |
+| `Http\Controllers\ControllerDeGrupos` | Telas de grupos de acesso |
+| `Http\Middleware\ExigePermissao` | Só abre a rota para quem tem a permissão do módulo |
+| `Http\Middleware\ExigeContaAtiva` | Desconecta a conta desativada |
+| `Services\GrupoService` | Grava os grupos e diz por que um não pode ser alterado ou excluído |
+| `Support\Permissoes\CatalogoPermissoes` | Monta as permissões a partir das rotas do admin |
+| `Support\Menu\FiltroMenuBloqueado` | Mostra com cadeado o item do menu sem permissão |
+| `Support\Menu\FiltroMenuAtivoExceto` | Tira o destaque do item nos endereços de `active_exceto` |
 | `Support\Formulario\Campo` | Erro, classes e formato de data dos componentes de formulário |
 
 ## Instalação
@@ -86,6 +96,66 @@ O sistema precisa ter no `package.json`: `admin-lte`, `bootstrap`, `filepond` (c
 | `Contracts\AutorizaArquivos` | não tem | Quem vê, envia e altera arquivos |
 | `Contracts\PreparaArquivo` | não altera | Reduzir ou converter a imagem antes de guardar |
 | `Contracts\AutorDaAcao` | usuário conectado | Nome que vai para o registro de exportação |
+
+Estas classes se trocam estendendo e registrando a nova no `AppServiceProvider`, por exemplo `$this->app->bind(BuscaDoTopo::class, BuscaDoAdmin::class)`:
+
+| Classe | O que dá para mudar |
+|---|---|
+| `Support\Menu\BuscaDoTopo` | Textos da busca do topo e o endereço que devolve registros |
+| `Support\Menu\ContaDoTopo` | Quem está conectado e os endereços de início, dados e saída |
+| `Support\Permissoes\CatalogoPermissoes` | Onde gravar permissões e grupos, em sistema com várias instituições (`scoped`) |
+| `Http\Middleware\ExigePermissao` | Outro motivo para recusar um módulo, em `bloqueioDoSistema()` |
+| `Support\Menu\FiltroMenuBloqueado` | Outro motivo para trancar um item do menu, em `bloqueioDoSistema()` |
+
+## Permissões
+
+Cada controller em `App\Http\Controllers\Admin` é um módulo, e cada método vira uma ação: ver, criar, editar ou excluir. O `NoticiaController@store` pede `noticia.criar`. Não há lista de permissões para manter: rode `php artisan permissoes:sincronizar` a cada deploy, e com `--grupos` para criar um grupo por setor.
+
+O sistema precisa de:
+
+1. O guard `admin`, com o `HasRoles` do Spatie e as colunas `is_admin` e `ativo` no model.
+2. A coluna `descricao` (texto, opcional) na tabela de grupos.
+3. O controller de grupos, para as permissões o encontrarem, e as rotas `admin.grupos.*`:
+
+```php
+class GrupoController extends ControllerDeGrupos
+{
+}
+```
+
+4. Os middlewares `ExigeContaAtiva` e `ExigePermissao` nas rotas do admin e no `Livewire::addPersistentMiddleware`.
+5. A consulta ao catálogo:
+
+```php
+Gate::before(fn (Usuario $usuario, string $habilidade) => match (true) {
+    ! $usuario->ativo => false,
+    $usuario->is_admin => true,
+    default => app(CatalogoPermissoes::class)->autorizar($usuario, $habilidade),
+});
+```
+
+O `config/permissoes.php` é do sistema:
+
+| Chave | O que é |
+|---|---|
+| `setores` | Módulos de cada setor, com `nome`, `icone`, `descricao`, `modulos` e `modulos_extras`; o que ficar de fora aparece em "Outros" |
+| `basicos` | Módulos abertos a todos |
+| `liberado_para_todos` | Como a tela de grupos descreve esses módulos |
+| `somente_admin`, `recursos_somente_admin` | Habilidades e módulos só de administrador |
+| `excecoes` | Ação de um método cujo nome não diz o que ele faz |
+
+Quem não é administrador só concede o que tem e não altera nem exclui um grupo de que faz parte ou com permissões acima das suas.
+
+## Topo e menu
+
+As telas `adminlte::master`, topo, menu lateral, conta e busca (Ctrl K) já vêm do pacote. Os itens são do `config/adminlte.php`, com os filtros nesta ordem: `FiltroMenuBloqueado`, `HrefFilter`, `FiltroMenuAtivoExceto`, `ActiveFilter`. O item de chave `configuracoes` do topo abre como painel lateral.
+
+- `topnav_texto_desde` diz a partir de que largura o topo mostra os textos (`md` se não houver).
+- `admin/layouts/faixa.blade.php`, se existir no sistema, aparece acima do conteúdo.
+- Uma tela acrescenta itens à busca com um `<script type="application/json" id="busca-telas">`; com `id="busca-registros"`, eles só aparecem quando a pessoa digita. Cada item tem `text`, `href`, `icon` e, se quiser, `group` e `termos`.
+- O estilo ainda é de cada sistema.
+
+O AdminLTE grava as entradas numa tabela `activity_log` com colunas próprias. Se o Spatie Activitylog usar esse mesmo nome, entrar no admin dá erro: dê outro nome em `config/activitylog.php`.
 
 ## Listagens
 

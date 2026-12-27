@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Permissões geradas das rotas, com o comando `permissoes:sincronizar`, os middlewares e as telas de grupos de acesso.
+- Topo, menu lateral, conta e busca do AdminLTE, com o cadeado nos itens sem permissão.
+- Corrigido: as telas do pacote não eram achadas em sistema que troca as pastas de telas durante a requisição.
+
 ## 1.0.0
 
 - Listagens com permissão, exclusão pela linha e em massa, duplicar e registro de exportação.
