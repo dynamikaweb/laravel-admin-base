@@ -1,110 +1,49 @@
-<ul @class(['arquivos', 'arquivos--fotos' => $media->isNotEmpty() && $media->every(fn ($item) => str_contains($item->mime_type, 'image'))])>
-    @foreach ($media->sortBy('order_column') as $item)
-        <x-admin.arquivo :item="$item" :com-posicao="$media->count() > 1" />
-    @endforeach
-</ul>
-<p class="arquivos-vazio">Nenhum arquivo enviado.</p>
+@php
+    use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\DonoDeArquivos;
+    use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\PaginaDeArquivos;
 
-@push('js')
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const csrf = document.querySelector('meta[name="csrf-token"]').content;
-        const cabecalhos = { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' };
+    $busca ??= '';
+    $pagina = PaginaDeArquivos::de($media, $busca, $aPartir ?? 0, $quantos ?? PaginaDeArquivos::POR_VEZ);
+    $primeiro = $media->first();
+    $varios = $pagina->enviados > 1;
+    $soFotos = $media->isNotEmpty() && $media->every(fn ($item) => str_contains($item->mime_type, 'image'));
+@endphp
+<div class="arquivos-lista"
+    @if ($primeiro) data-endereco="{{ route('admin.media.grid', ['model' => DonoDeArquivos::paraTela($primeiro->model_type), 'id' => $primeiro->model_id, 'collection' => $primeiro->collection_name]) }}" @endif
+    data-alterar="{{ route('admin.media.update') }}"
+    data-excluir="{{ route('admin.media.delete', ':id') }}"
+    data-por-vez="{{ PaginaDeArquivos::POR_VEZ }}"
+    data-encontrados="{{ $pagina->encontrados }}"
+    @if (! empty($reloadOnDelete)) data-recarregar @endif
+>
+    <div class="arquivos-barra" @if (! $varios) hidden @endif>
+        <label class="arquivos-todos">
+            <input type="checkbox" class="form-check-input">
+            <span>Selecionar todos</span>
+        </label>
+        <input type="search" class="form-control form-control-sm arquivos-busca" placeholder="Buscar por nome ou legenda" aria-label="Buscar por nome ou legenda" value="{{ $busca }}" @if ($pagina->enviados <= PaginaDeArquivos::POR_VEZ) hidden @endif>
+    </div>
 
-        document.removeEventListener('change', window.gridArquivosAoAlterar);
-        document.removeEventListener('click', window.gridArquivosAoExcluir);
+    <ul @class(['arquivos', 'arquivos--fotos' => $soFotos])>
+        @foreach ($pagina->itens as $indice => $item)
+            <x-admin.arquivo :item="$item" :com-posicao="$varios" :posicao="$indice + 1" :arrasta="$varios && $busca === ''" :selecionavel="$varios" />
+        @endforeach
+    </ul>
+    <p class="arquivos-vazio">{{ $busca === '' ? 'Nenhum arquivo enviado.' : 'Nenhum arquivo encontrado.' }}</p>
 
-        window.gridArquivosAoAlterar = async (e) => {
-            const input = e.target.closest('.update-media');
-            if (!input) return;
+    <div class="arquivos-rodape">
+        @if ($pagina->encontrados > PaginaDeArquivos::POR_VEZ || $busca !== '')
+            <span role="status">{{ $pagina->mostrados }} de {{ $pagina->encontrados }}{{ $busca === '' ? '' : ' encontrados' }}</span>
+        @endif
+        @if ($pagina->temMais())
+            <button type="button" class="btn btn-sm btn-outline-secondary arquivos-mais">Mostrar mais</button>
+            <button type="button" class="btn btn-sm btn-link arquivos-mais" data-tudo>Mostrar todos</button>
+        @endif
+    </div>
 
-            const id = input.dataset.id;
-            const field = input.getAttribute('name');
-            const value = input.value;
-
-            input.classList.add('is-loading');
-            input.style.opacity = '0.5';
-
-            try {
-                const resposta = await fetch('{{ route("admin.media.update") }}', {
-                    method: 'POST',
-                    headers: cabecalhos,
-                    body: new URLSearchParams({
-                        _token: '{{ csrf_token() }}',
-                        id: id,
-                        field: field,
-                        value: value
-                    })
-                });
-
-                if (resposta.ok) {
-                    input.classList.remove('is-loading');
-                    input.style.opacity = '1';
-                    showToast('success', 'Alteração salva!', 'success');
-                    return;
-                }
-
-                const corpo = await resposta.json().catch(() => ({}));
-                input.classList.add('is-invalid');
-                input.style.opacity = '1';
-                showToast('error', corpo.message, 'danger');
-            } catch (erro) {
-                input.classList.add('is-invalid');
-                input.style.opacity = '1';
-                showToast('error', erro.message, 'danger');
-            }
-        };
-
-        window.gridArquivosAoExcluir = (e) => {
-            const btn = e.target.closest('.delete-media');
-            if (!btn) return;
-
-            const id = btn.dataset.id;
-            const row = document.getElementById(`media-row-${id}`);
-
-            let url = "{{ route('admin.media.delete', ':id') }}";
-            url = url.replace(':id', id);
-
-            Swal.fire({
-                title: 'Você tem certeza?',
-                text: "Esta ação não poderá ser revertida!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Sim, deletar!',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.value == true) {
-                    fetch(url, {
-                        method: 'DELETE',
-                        headers: cabecalhos,
-                        body: new URLSearchParams({ _token: '{{ csrf_token() }}' })
-                    }).then((resposta) => {
-                        if (!resposta.ok) {
-                            showToast('error', 'Erro ao excluir arquivo.', 'danger');
-                            return;
-                        }
-                        @if(!empty($reloadOnDelete))
-                            window.location.reload();
-                        @else
-                            if (row) {
-                                row.style.transition = 'opacity 400ms';
-                                row.style.opacity = '0';
-                                setTimeout(() => row.remove(), 400);
-                            }
-                            showToast('success', 'Arquivo removido com sucesso!', 'success');
-                        @endif
-                    }).catch(() => {
-                        showToast('error', 'Erro ao excluir arquivo.', 'danger');
-                    });
-                }
-            })
-
-        };
-
-        document.addEventListener('change', window.gridArquivosAoAlterar);
-        document.addEventListener('click', window.gridArquivosAoExcluir);
-    });
-</script>
-@endpush
+    <div class="arquivos-selecao" hidden>
+        <span role="status"></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary arquivos-limpar">Limpar seleção</button>
+        <button type="button" class="btn btn-sm btn-danger arquivos-excluir">Excluir</button>
+    </div>
+</div>

@@ -109,7 +109,7 @@ class TelasTest extends TestCase
         $this->assertStringContainsString('accept="application/*"', $html);
         $this->assertStringContainsString('&quot;maxFileCount&quot;:10', $html);
         $this->assertStringContainsString('ata.odt', $html);
-        $this->assertStringContainsString('"App--Models--Artigo"', $html);
+        $this->assertStringContainsString('model=App--Models--Artigo', $html);
     }
 
     public function test_senha_e_exportacao(): void

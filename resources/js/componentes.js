@@ -3,6 +3,7 @@ import { Portuguese } from 'flatpickr/dist/l10n/pt.js';
 import TomSelect from 'tom-select';
 import Sortable from 'sortablejs';
 
+import { iniciarArquivos } from './arquivos.js';
 import { iniciarUploads } from './upload.js';
 
 flatpickr.localize(Portuguese);
@@ -64,5 +65,6 @@ export function iniciarComponentes(raiz = document) {
         window.bootstrap?.Tooltip.getOrCreateInstance(el);
     });
 
+    iniciarArquivos(raiz);
     iniciarUploads(raiz);
 }

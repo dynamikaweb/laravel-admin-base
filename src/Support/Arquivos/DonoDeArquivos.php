@@ -24,8 +24,8 @@ class DonoDeArquivos
         return str_replace('--', '\\', (string) $classe);
     }
 
-    public static function paraTela(Model $dono): string
+    public static function paraTela(Model|string $dono): string
     {
-        return str_replace('\\', '--', $dono::class);
+        return str_replace('\\', '--', is_string($dono) ? $dono : $dono::class);
     }
 }

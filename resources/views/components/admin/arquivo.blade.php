@@ -1,10 +1,10 @@
-@props(['item', 'comPosicao' => false])
+@props(['item', 'comPosicao' => false, 'posicao' => null, 'arrasta' => false, 'selecionavel' => false])
 @php
     use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\IconeDoArquivo;
 
     $legenda = $item->getCustomProperty('legenda');
 @endphp
-<li id="media-row-{{ $item->id }}" class="arquivo">
+<li id="media-row-{{ $item->id }}" class="arquivo" data-id="{{ $item->id }}">
     <a href="{{ $item->getUrl() }}" target="_blank" rel="noopener" class="arquivo-miniatura" title="Abrir {{ $item->file_name }}">
         @if (str_contains($item->mime_type, 'image'))
             <img src="{{ $item->getAvailableUrl(['preview']) }}" alt="{{ $legenda }}" loading="lazy">
@@ -12,6 +12,14 @@
             <i class="fas {{ IconeDoArquivo::para($item) }}" aria-hidden="true"></i>
         @endif
     </a>
+    @if ($selecionavel)
+        <label class="arquivo-selecionar" title="Selecionar">
+            <input type="checkbox" class="form-check-input arquivo-marcar" value="{{ $item->id }}" aria-label="Selecionar {{ $item->file_name }}">
+        </label>
+    @endif
+    @if ($arrasta)
+        <span class="arquivo-mover" title="Arraste para mudar a ordem" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>
+    @endif
     <div class="arquivo-dados">
         <div class="arquivo-titulo">
             <a href="{{ $item->getUrl() }}" target="_blank" rel="noopener" class="arquivo-nome" title="{{ $item->file_name }}">{{ $item->file_name }}</a>
@@ -29,7 +37,7 @@
             </label>
             @if ($comPosicao)
                 <label>Posição
-                    <input type="number" class="form-control form-control-sm update-media" data-id="{{ $item->id }}" name="order_column" value="{{ $item->order_column }}">
+                    <input type="number" class="form-control form-control-sm update-media" data-id="{{ $item->id }}" name="order_column" min="1" value="{{ $posicao ?? $item->order_column }}">
                 </label>
             @endif
         </div>

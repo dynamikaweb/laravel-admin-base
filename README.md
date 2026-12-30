@@ -52,6 +52,7 @@ src/
 | `Support\Permissoes\CatalogoPermissoes` | Monta as permissões a partir das rotas do admin |
 | `Support\Menu\FiltroMenuBloqueado` | Mostra com cadeado o item do menu sem permissão |
 | `Support\Menu\FiltroMenuAtivoExceto` | Tira o destaque do item nos endereços de `active_exceto` |
+| `Support\Arquivos\PaginaDeArquivos` | Ordena, busca e separa a lista de arquivos em partes |
 | `Support\Formulario\Campo` | Erro, classes e formato de data dos componentes de formulário |
 
 ## Instalação
@@ -196,6 +197,8 @@ Com regra própria, passe o Service no construtor. Só o que o FormRequest valid
 ## Telas
 
 Os componentes são `<x-admin.card>`, `<x-admin.crud-header>`, `<x-admin.modal>`, `<x-admin.text-editor>`, `<x-admin.multiple-input>`, `<x-admin.multi-checkbox>`, `<x-admin.badge-sim-nao>`, `<x-admin.arquivo>` e os campos `<x-admin.form.*>`: `input`, `select`, `date`, `textarea`, `switch`, `file`, `color` e `button`. Os trechos de tela ficam em `admin.commons`.
+
+A lista de arquivos (`admin.commons._form-arquivos` e `_grid-arquivos`) mostra 24 por vez. Com mais de um arquivo, aparecem a seleção e a ordem; com mais de 24, a busca. A exclusão de vários chama a rota `admin.media.delete` uma vez para cada arquivo, com a mesma permissão da exclusão de um.
 
 Para trocar uma tela, crie o arquivo no mesmo caminho em `resources/views` do sistema: ele tem prioridade sobre o do pacote.
 

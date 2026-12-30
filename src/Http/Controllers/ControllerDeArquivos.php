@@ -8,6 +8,7 @@ use DynamikaSolucoesWeb\AdminBase\Http\Requests\EnviarArquivosRequest;
 use DynamikaSolucoesWeb\AdminBase\Services\ArquivoService;
 use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\DonoDeArquivos;
 use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\LimiteDePixels;
+use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\PaginaDeArquivos;
 use DynamikaSolucoesWeb\Uploads\ImagemDoEditor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,7 +57,13 @@ abstract class ControllerDeArquivos
 
         abort_unless($this->autorizacao->podeVer($request->user(), $dono, $colecao), 403, 'Você não tem permissão para ver estes arquivos.');
 
-        return view('admin.commons._grid-arquivos', ['media' => $dono->getMedia($colecao), 'collection' => $colecao]);
+        return view('admin.commons._grid-arquivos', [
+            'media' => $dono->getMedia($colecao),
+            'collection' => $colecao,
+            'busca' => $request->string('busca')->trim()->toString(),
+            'aPartir' => max($request->integer('a_partir'), 0),
+            'quantos' => max($request->integer('quantos', PaginaDeArquivos::POR_VEZ), 0),
+        ]);
     }
 
     public function editorUpload(Request $request, ImagemDoEditor $imagens): JsonResponse

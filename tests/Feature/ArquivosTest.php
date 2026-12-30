@@ -119,6 +119,75 @@ class ArquivosTest extends TestCase
         $this->assertSame(0, Media::count());
     }
 
+    /** @return array{Artigo, list<int>} */
+    private function artigoComArquivos(int $quantos): array
+    {
+        $artigo = $this->artigo();
+        $ids = array_map(fn (int $numero) => $artigo->addMedia(UploadedFile::fake()->create("arquivo-{$numero}.pdf", 1))
+            ->withCustomProperties(['legenda' => "Licitação {$numero}"])->setOrder($numero)->toMediaCollection(Artigo::COLLECTION_DOCS)->id, range(1, $quantos));
+
+        return [$artigo, $ids];
+    }
+
+    /** @return list<int> */
+    private function idsNaOrdem(Artigo $artigo): array
+    {
+        return $artigo->fresh()->getMedia(Artigo::COLLECTION_DOCS)->sortBy('order_column')->pluck('id')->all();
+    }
+
+    private function lista(Artigo $artigo, array $consulta = []): TestResponse
+    {
+        return $this->get(route('admin.media.grid', $consulta + ['model' => DonoDeArquivos::paraTela($artigo), 'id' => $artigo->id, 'collection' => Artigo::COLLECTION_DOCS]))->assertOk();
+    }
+
+    public function test_mudar_a_posicao_empurra_os_outros(): void
+    {
+        [$artigo, [$a, $b, $c, $d]] = $this->artigoComArquivos(4);
+        $outro = $artigo->addMedia(UploadedFile::fake()->image('x.jpg'))->setOrder(9)->toMediaCollection(Artigo::COLLECTION_IMAGES);
+        $this->entrar('artigo.update');
+
+        foreach ([[$d, 1, [$d, $a, $b, $c]], [$d, 3, [$a, $b, $d, $c]], [$a, 99, [$b, $d, $c, $a]], [$c, 0, [$c, $b, $d, $a]]] as [$id, $posicao, $ordem]) {
+            $this->postJson('/admin/media/update', ['id' => $id, 'field' => 'order_column', 'value' => $posicao])->assertOk();
+            $this->assertSame($ordem, $this->idsNaOrdem($artigo));
+        }
+
+        $this->assertSame([1, 2, 3, 4], $artigo->fresh()->getMedia(Artigo::COLLECTION_DOCS)->pluck('order_column')->sort()->values()->all());
+        $this->assertSame(9, $outro->fresh()->order_column);
+    }
+
+    public function test_arquivo_novo_vai_para_o_fim_mesmo_depois_de_excluir(): void
+    {
+        [$artigo, $ids] = $this->artigoComArquivos(3);
+        Media::find($ids[0])->delete();
+        $this->entrar('artigo.update');
+
+        $this->enviar([$this->pdf()])->assertOk();
+
+        $this->assertSame([$ids[1], $ids[2], Media::max('id')], $this->idsNaOrdem($artigo));
+    }
+
+    public function test_lista_mostra_24_por_vez_e_busca_por_nome_ou_legenda(): void
+    {
+        [$artigo, $ids] = $this->artigoComArquivos(30);
+        $this->entrar('artigo.show');
+
+        $this->lista($artigo)->assertSee('24 de 30')->assertSee('Mostrar mais')->assertSee("media-row-{$ids[23]}\"", false)->assertDontSee("media-row-{$ids[24]}\"", false);
+        $this->lista($artigo, ['a_partir' => 24])->assertSee('30 de 30')->assertDontSee('Mostrar mais')->assertDontSee("media-row-{$ids[23]}\"", false)->assertSee('name="order_column" min="1" value="25"', false);
+        $this->lista($artigo, ['quantos' => 0])->assertSee('30 de 30')->assertSee("media-row-{$ids[0]}\"", false)->assertSee("media-row-{$ids[29]}\"", false);
+
+        $this->lista($artigo, ['busca' => 'LICITACAO 27'])->assertSee('1 de 1 encontrados')->assertSee("media-row-{$ids[26]}\"", false)->assertSee('value="27"', false)->assertDontSee('arquivo-mover');
+        $this->lista($artigo, ['busca' => 'arquivo-3.pdf'])->assertSee("media-row-{$ids[2]}\"", false);
+        $this->lista($artigo, ['busca' => 'nada'])->assertSee('Nenhum arquivo encontrado.');
+    }
+
+    public function test_um_arquivo_so_nao_mostra_selecao_nem_ordem(): void
+    {
+        [$artigo] = $this->artigoComArquivos(1);
+        $this->entrar('artigo.show');
+
+        $this->lista($artigo)->assertDontSee('arquivo-marcar')->assertDontSee('arquivo-mover')->assertDontSee('order_column')->assertDontSee('1 de 1');
+    }
+
     public function test_altera_legenda_data_e_ordem(): void
     {
         $midia = $this->midia();
@@ -129,7 +198,7 @@ class ArquivosTest extends TestCase
         }
 
         $midia->refresh();
-        $this->assertSame(['Nova', '2026-02-01', 7], [$midia->getCustomProperty('legenda'), $midia->getCustomProperty('data_publicacao'), $midia->order_column]);
+        $this->assertSame(['Nova', '2026-02-01', 1], [$midia->getCustomProperty('legenda'), $midia->getCustomProperty('data_publicacao'), $midia->order_column]);
     }
 
     public static function alteracoesInvalidas(): array

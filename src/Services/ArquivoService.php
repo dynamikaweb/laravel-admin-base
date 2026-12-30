@@ -4,8 +4,10 @@ namespace DynamikaSolucoesWeb\AdminBase\Services;
 
 use DynamikaSolucoesWeb\AdminBase\Contracts\PreparaArquivo;
 use DynamikaSolucoesWeb\AdminBase\Enums\Colecao;
+use DynamikaSolucoesWeb\AdminBase\Support\Arquivos\PaginaDeArquivos;
 use DynamikaSolucoesWeb\Uploads\NomeArquivoMidia;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ArquivoService
@@ -21,7 +23,7 @@ class ArquivoService
     public function guardar(string $classe, int $id, string $colecao, array $arquivos): void
     {
         $dono = $classe::findOrFail($id);
-        $ordem = $dono->getMedia($colecao)->count();
+        $ordem = (int) $dono->getMedia($colecao)->max('order_column');
 
         foreach ($arquivos as $arquivo) {
             $arquivo = $this->preparo->preparar($arquivo, $dono, $colecao);
@@ -43,12 +45,28 @@ class ArquivoService
         $midia = $this->encontrar($id);
 
         if ($campo === 'order_column') {
-            $midia->order_column = (int) $valor;
-        } else {
-            $midia->setCustomProperty($campo, $valor);
+            $this->mover($midia, (int) $valor);
+
+            return;
         }
 
+        $midia->setCustomProperty($campo, $valor);
         $midia->save();
+    }
+
+    private function mover(Media $midia, int $posicao): void
+    {
+        DB::transaction(function () use ($midia, $posicao) {
+            $irmaos = $midia->newQuery()
+                ->where($midia->only('model_type', 'model_id', 'collection_name'))
+                ->lockForUpdate()
+                ->get();
+
+            $ordem = PaginaDeArquivos::emOrdem($irmaos)->reject(fn (Media $irmao) => $irmao->is($midia))->values();
+            $ordem->splice(max($posicao, 1) - 1, 0, [$midia]);
+
+            $ordem->each(fn (Media $arquivo, int $indice) => $arquivo->update(['order_column' => $indice + 1]));
+        });
     }
 
     /** @return class-string<Media> */

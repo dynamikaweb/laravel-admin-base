@@ -48,38 +48,22 @@
 @push('js')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const modelClass = "{{ DonoDeArquivos::paraTela($model) }}";
+        const grade = document.getElementById('{{ $gridId }}');
         const el = document.getElementById('input-{{ $modelName }}-{{ $collection }}');
 
         el.addEventListener('admin-upload:concluido', async () => {
-            const parametros = new URLSearchParams({
-                id: "{{ $model->id }}",
-                model: modelClass,
-                collection: "{{ $collection }}"
-            });
-
-            let resposta, html;
+            let mostrouTudo;
             try {
-                resposta = await fetch('{{ route("admin.media.grid") }}?' + parametros, {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                });
-                html = await resposta.text();
+                mostrouTudo = await window.mostrarArquivosEnviados(grade, @js(route('admin.media.grid', ['model' => DonoDeArquivos::paraTela($model), 'id' => $model->id, 'collection' => $collection])));
             } catch (erro) {
-                console.error("Erro ao atualizar grid:", erro);
+                console.error('Erro ao atualizar a lista:', erro);
                 showToast('error', 'Upload feito, mas houve erro ao atualizar a lista.', 'warning');
                 return;
             }
-
-            if (!resposta.ok) {
-                console.error("Erro ao atualizar grid:", html);
-                showToast('error', 'Upload feito, mas houve erro ao atualizar a lista.', 'warning');
-                return;
-            }
-
-            document.getElementById('{{ $gridId }}').innerHTML = html;
 
             Swal.fire({
                 title: 'Arquivo(s) enviado(s) com sucesso!',
+                text: mostrouTudo ? '' : 'Estão no fim da lista: use "Mostrar todos".',
                 icon: 'success',
                 toast: true,
                 position: 'bottom-end',

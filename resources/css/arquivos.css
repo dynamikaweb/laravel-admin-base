@@ -21,9 +21,34 @@
 .arquivo-excluir { width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: var(--adm-raio-menor, .5rem); background-color: transparent; color: var(--bs-secondary-color); }
 .arquivo-excluir:hover, .arquivo-excluir:focus-visible { background-color: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
 
+.arquivos-lista [hidden] { display: none; }
+.arquivos-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-height: 2rem; margin-bottom: .75rem; }
+.arquivos-todos { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: .875rem; font-weight: 500; cursor: pointer; }
+.arquivos-lista .form-check-input { flex: none; margin: 0; border-color: var(--bs-secondary-color); cursor: pointer; }
+.arquivos-lista .form-check-input:is(:checked, :indeterminate) { border-color: var(--bs-primary); background-color: var(--bs-primary); }
+.arquivos-busca { flex: 0 1 18rem; }
+.arquivos-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .75rem; margin-top: 1rem; color: var(--bs-secondary-color); font-size: .875rem; }
+.arquivos-rodape:not(:has(*)) { display: none; }
+.arquivos-selecao { position: fixed; z-index: 1030; bottom: 1rem; left: 0; right: 0; width: min(100% - 2rem, 28rem); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 auto; padding: .6rem .6rem .6rem 1rem; border: 1px solid var(--bs-border-color); border-radius: var(--adm-raio-menor, .5rem); background-color: var(--bs-body-bg); box-shadow: 0 .35rem 1.25rem rgb(0 0 0 / .18); }
+.arquivos-selecao span { margin-right: auto; font-weight: 600; }
+
+.arquivo:has(.arquivo-marcar:checked) { border-color: var(--bs-primary); box-shadow: inset 0 0 0 1px var(--bs-primary); }
+.arquivo.sortable-ghost { opacity: .4; }
+.arquivo-selecionar { display: flex; align-items: center; justify-content: center; margin: 0; cursor: pointer; }
+.arquivo-mover { display: flex; align-items: center; justify-content: center; color: var(--bs-secondary-color); cursor: grab; touch-action: none; }
+.arquivo-mover:active { cursor: grabbing; }
+.arquivos:not(.arquivos--fotos) .arquivo:has(.arquivo-selecionar) { grid-template-columns: 1.25rem 3.5rem minmax(0, 1fr) auto; }
+.arquivos:not(.arquivos--fotos) .arquivo-selecionar { grid-area: 1 / 1; height: 1.75rem; }
+.arquivos:not(.arquivos--fotos) .arquivo-mover { grid-area: 1 / 1; align-self: end; height: 1.75rem; }
+.arquivos:not(.arquivos--fotos) .arquivo:has(.arquivo-selecionar) .arquivo-miniatura { grid-area: 1 / 2; }
+
 .arquivos--fotos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
 .arquivos--fotos .arquivo { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem .5rem; max-width: 22rem; padding: 0 0 .85rem; overflow: hidden; }
 .arquivos--fotos .arquivo-miniatura { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 0; }
+.arquivos--fotos .arquivo { position: relative; }
+.arquivos--fotos :is(.arquivo-selecionar, .arquivo-mover) { position: absolute; top: .5rem; width: 2rem; height: 2rem; border-radius: var(--adm-raio-menor, .5rem); background-color: var(--bs-body-bg); box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
+.arquivos--fotos .arquivo-selecionar { left: .5rem; }
+.arquivos--fotos .arquivo-mover { right: .5rem; }
 .arquivos--fotos .arquivo-dados { display: contents; }
 .arquivos--fotos .arquivo-titulo { min-width: 0; padding-left: .85rem; }
 .arquivos--fotos .arquivo-excluir { grid-area: 2 / 2; margin-right: .5rem; }
@@ -38,5 +63,8 @@
     .arquivos:not(.arquivos--fotos) .arquivo-dados { display: contents; }
     .arquivos:not(.arquivos--fotos) .arquivo-titulo { min-width: 0; }
     .arquivos:not(.arquivos--fotos) .arquivo-excluir { grid-area: 1 / 3; }
+    .arquivos:not(.arquivos--fotos) .arquivo:has(.arquivo-selecionar) .arquivo-excluir { grid-column: 4; }
+    .arquivos-busca { flex: 1 1 100%; }
+    .arquivo-selecionar { min-width: 1.75rem; }
     .arquivos:not(.arquivos--fotos) :is(.arquivo-campos, .arquivo-extra) { grid-column: 1 / -1; margin: 0; }
 }
