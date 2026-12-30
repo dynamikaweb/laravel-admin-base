@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Lista de arquivos mostra 24 por vez, com o total, "Mostrar mais", "Mostrar todos" e busca por nome ou legenda.
+- Ordem dos arquivos por arrastar. O campo Posição continua e agora leva o arquivo ao lugar digitado, empurrando os outros.
+- Seleção de vários arquivos para excluir de uma vez.
+- Corrigido: arquivo enviado depois de uma exclusão podia entrar no meio da lista, e não no fim.
+- As rotas são as mesmas. O JavaScript mudou: gere os arquivos de novo com `npm run build`.
+
 ## 1.2.0
 
 - Lista de arquivos refeita: fotos em cartões, documentos com nome, tipo e tamanho, e tudo legível no celular e no tema escuro. O cartão é o componente `<x-admin.arquivo>`.
