@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Lista de arquivos refeita: fotos em cartões, documentos com nome, tipo e tamanho, e tudo legível no celular e no tema escuro. O cartão é o componente `<x-admin.arquivo>`.
+
 ## 1.1.2
 
 - Corrigido: a lista de grupos alargava a página no celular.
