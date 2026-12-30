@@ -195,7 +195,7 @@ Com regra própria, passe o Service no construtor. Só o que o FormRequest valid
 
 ## Telas
 
-Os componentes são `<x-admin.card>`, `<x-admin.crud-header>`, `<x-admin.modal>`, `<x-admin.text-editor>`, `<x-admin.multiple-input>`, `<x-admin.multi-checkbox>`, `<x-admin.badge-sim-nao>` e os campos `<x-admin.form.*>`: `input`, `select`, `date`, `textarea`, `switch`, `file`, `color` e `button`. Os trechos de tela ficam em `admin.commons`.
+Os componentes são `<x-admin.card>`, `<x-admin.crud-header>`, `<x-admin.modal>`, `<x-admin.text-editor>`, `<x-admin.multiple-input>`, `<x-admin.multi-checkbox>`, `<x-admin.badge-sim-nao>`, `<x-admin.arquivo>` e os campos `<x-admin.form.*>`: `input`, `select`, `date`, `textarea`, `switch`, `file`, `color` e `button`. Os trechos de tela ficam em `admin.commons`.
 
 Para trocar uma tela, crie o arquivo no mesmo caminho em `resources/views` do sistema: ele tem prioridade sobre o do pacote.
 

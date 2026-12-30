@@ -1,69 +1,9 @@
-<div class="table-responsive">
-    <table class="table table-sm table-hover border">
-        <thead>
-            <tr class="bg-light">
-                <th>Legenda</th>
-                <th>Publicação</th>
-                @if($media->count() > 1)
-                    <th width="80px">Posição</th>
-                @endif
-                <th></th>
-                <th width="100px">Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($media->sortBy('order_column') as $item)
-                <tr id="media-row-{{ $item->id }}">
-                    <td>
-                        <input type="text" class="form-control form-control-sm update-media" 
-                               data-id="{{ $item->id }}" name="legenda" 
-                               value="{{ $item->getCustomProperty('legenda') ?? null }}" placeholder="{{ $item->file_name }}">
-                    </td>
-                    <td>
-                        <input type="date" class="form-control form-control-sm update-media" 
-                               data-id="{{ $item->id }}" name="data_publicacao" 
-                               value="{{ $item->getCustomProperty('data_publicacao') }}">
-                    </td>
-                    @if($media->count() > 1)
-                        <td>
-                            <input type="number" class="form-control form-control-sm update-media" 
-                                data-id="{{ $item->id }}" name="order_column" 
-                                value="{{ $item->order_column }}">
-                        </td>
-                    @endif
-                    <td class="text-center">
-                        @if(str_contains($item->mime_type, 'image'))
-                            <a href="{{ $item->getUrl() }}" target="_blank">
-                                <img src="{{ $item->getAvailableUrl(['preview']) }}" width="150px" alt="" class="img-thumbnail">
-                            </a>
-                        @elseif(str_contains($item->mime_type, 'video'))
-                            <a href="{{ $item->getUrl() }}" target="_blank" class="text-info">
-                                <div class="d-flex flex-column align-items-center">
-                                    <i class="fas fa-video fa-2x"></i>
-                                </div>
-                            </a>
-                        @elseif(str_contains($item->mime_type, 'audio'))
-                            <a href="{{ $item->getUrl() }}" target="_blank" class="text-info">
-                                <div class="d-flex flex-column align-items-center">
-                                    <i class="fas fa-volume-up fa-2x"></i>
-                                </div>
-                            </a>
-                        @else
-                            <a href="{{ $item->getUrl() }}" target="_blank">
-                                <i class="fas {{ \DynamikaSolucoesWeb\AdminBase\Support\Arquivos\IconeDoArquivo::para($item) }} fa-2x"></i>
-                            </a>
-                        @endif
-                    </td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-xs btn-danger delete-media" data-id="{{ $item->id }}" title="Excluir">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
+<ul @class(['arquivos', 'arquivos--fotos' => $media->isNotEmpty() && $media->every(fn ($item) => str_contains($item->mime_type, 'image'))])>
+    @foreach ($media->sortBy('order_column') as $item)
+        <x-admin.arquivo :item="$item" :com-posicao="$media->count() > 1" />
+    @endforeach
+</ul>
+<p class="arquivos-vazio">Nenhum arquivo enviado.</p>
 
 @push('js')
 <script>

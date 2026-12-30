@@ -1,3 +1,4 @@
+import '../css/arquivos.css';
 import * as bootstrap from 'bootstrap';
 import { OverlayScrollbars } from 'overlayscrollbars';
 import 'admin-lte';

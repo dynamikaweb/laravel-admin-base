@@ -6,49 +6,42 @@
     $gridId = "grid-{$modelName}-{$collection}";
 @endphp
 
-<section>
-    <div class="row justify-content-center">
-        <div class="col-12 text-center">
-            <legend>{{ ucfirst($collection) }}</legend>
+<section class="arquivos-secao">
+    <x-admin.form.file
+        name="file_upload[]"
+        id="input-{{ $modelName }}-{{ $collection }}"
+        accept="{{ Colecao::aceitaNoNavegador($collection) }}"
+        multiple
+        :config="[
+            'language' => 'pt-BR',
+            'multiple' => true,
+            'maxFileCount' => config('uploads.max_files'),
+            'allowedFileExtensions' => Colecao::extensoes($collection),
+            'showUpload' => true,
+            'uploadUrl' => route('admin.media.upload'),
+            'uploadExtraData' => [
+                '_token' => csrf_token(),
+                'model_id' => $model->id,
+                'model_type' => get_class($model),
+                'collection' => $collection
+            ],
+            'fileActionSettings' => [
+                'showUpload' => false,
+                'showRotate' => false,
+            ]
+        ]"
+    />
 
-            <x-admin.form.file 
-                name="file_upload[]"
-                id="input-{{ $modelName }}-{{ $collection }}"
-                accept="{{ Colecao::aceitaNoNavegador($collection) }}"
-                multiple
-                :config="[
-                    'language' => 'pt-BR',
-                    'multiple' => true,
-                    'maxFileCount' => config('uploads.max_files'),
-                    'allowedFileExtensions' => Colecao::extensoes($collection),
-                    'showUpload' => true,
-                    'uploadUrl' => route('admin.media.upload'),
-                    'uploadExtraData' => [
-                        '_token' => csrf_token(),
-                        'model_id' => $model->id,
-                        'model_type' => get_class($model),
-                        'collection' => $collection
-                    ],
-                    'fileActionSettings' => [
-                        'showUpload' => false,
-                        'showRotate' => false,
-                    ]
-                ]"
-            />
-        </div>
+    <div class="arquivos-cabecalho">
+        <h2>Enviados</h2>
+        <small>As alterações são salvas ao sair do campo.</small>
     </div>
-
-    <div class="row justify-content-center mt-4">
-        <div class="col-12 text-center">
-            <legend>Anexos</legend>
-            <div id="{{ $gridId }}">
-                @include('admin.commons._grid-arquivos', [
-                    'media' => $model->getMedia($collection),
-                    'gridId' => $gridId,
-                    'collection' => $collection
-                ])
-            </div>
-        </div>
+    <div id="{{ $gridId }}">
+        @include('admin.commons._grid-arquivos', [
+            'media' => $model->getMedia($collection),
+            'gridId' => $gridId,
+            'collection' => $collection
+        ])
     </div>
 </section>
 
